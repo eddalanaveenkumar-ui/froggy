@@ -128,7 +128,8 @@ function drawUI(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2
  if(state==='menu'){txt('FROGGY',W/2,110,46,'#80ed99');txt('SUMMIT',W/2,155,46,'#ffd23f');mini(W/2,262,48,sf,sh,1,ss);
   txt('Rank: '+RK[Math.min(5,cl/20|0)],W/2,345,20,'#ffe66d');ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(W/2-90,355,180,10);ctx.fillStyle='#80ed99';ctx.fillRect(W/2-90,355,180*cl/100,10);
   txt(cl+'/100 levels cleared',W/2,384,12,'#d8d0ff');btn(70,410,220,56,'▶  PLAY LEVEL '+(unl+1),'#4ade80',()=>go(unl),20);
-  btn(70,478,105,50,'LEVELS','#60a5fa',()=>{lp=unl/20|0;slT=1;state='levels'},17);btn(185,478,105,50,'SHOP','#f472b6',()=>state='shop',17)}
+  btn(70,478,105,50,'LEVELS','#60a5fa',()=>{lp=unl/20|0;slT=1;state='levels'},17);btn(185,478,105,50,'SHOP','#f472b6',()=>state='shop',17);
+ btn(70,544,220,42,'📱 DOWNLOAD APK','#a78bfa',()=>{const a=document.createElement('a');a.href='app-release.apk';a.download='FroggySummit.apk';document.body.appendChild(a);a.click();a.remove()},15)}
  if(state==='levels'){txt('SELECT LEVEL',W/2,70,28,'#ffd23f');txt('Levels '+(lp*20+1)+'-'+(lp*20+20),W/2,88,13,'#d8d0ff');
   if(slT<1){const e=1-Math.pow(1-slT,3);nr=true;grid(lpPrev,-sd*e*W);grid(lp,sd*(1-e)*W);nr=false}else grid(lp,0);
   for(let k=0;k<5;k++){ctx.fillStyle=k===lp?'#ffd23f':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(W/2-24+k*12,522,k===lp?5:3.5,0,7);ctx.fill()}
