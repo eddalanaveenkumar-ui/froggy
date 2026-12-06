@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "url": "https://froggy.somatium.cc.cd/updates/bundle-1.1.0.zip",
-  "notes": "Full-screen layout: game now fills the whole display and clears the camera cutout, notch and gesture bar.",
-  "checksum": "ca60341150ca0604bd4c33290c5ef5b5a63037985470b82d7b12e4cf3fe5dba5"
+  "version": "1.2.0",
+  "url": "https://froggy.somatium.cc.cd/updates/bundle-1.2.0.zip",
+  "notes": "New game build: v7 feel add-on (frog faces, juicy buttons, tidier HUD) plus the full-screen fit that clears the camera cutout and gesture bar.",
+  "checksum": "28ae16e9dfe474213772e57d84a54f58eb4f0aee33b417f8d5ef7aa405e7d78a"
 }
