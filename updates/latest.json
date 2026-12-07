@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "url": "https://froggy.somatium.cc.cd/updates/bundle-1.2.0.zip",
-  "notes": "New game build: v7 feel add-on (frog faces, juicy buttons, tidier HUD) plus the full-screen fit that clears the camera cutout and gesture bar.",
-  "checksum": "28ae16e9dfe474213772e57d84a54f58eb4f0aee33b417f8d5ef7aa405e7d78a"
+  "version": "1.3.0",
+  "url": "https://froggy.somatium.cc.cd/updates/bundle-1.3.0.zip",
+  "notes": "Invite Friends: share your invite link from the menu and earn a 500 coin bonus for every friend who downloads the Android app.",
+  "checksum": "79417033995e29028cb8a628ad9037c6fd224f9b299e03368ce872483a0de7bd"
 }
