@@ -129,7 +129,7 @@ function drawUI(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2
   txt('Rank: '+RK[Math.min(5,cl/20|0)],W/2,345,20,'#ffe66d');ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(W/2-90,355,180,10);ctx.fillStyle='#80ed99';ctx.fillRect(W/2-90,355,180*cl/100,10);
   txt(cl+'/100 levels cleared',W/2,384,12,'#d8d0ff');btn(70,410,220,56,'▶  PLAY LEVEL '+(unl+1),'#4ade80',()=>go(unl),20);
   btn(70,478,105,50,'LEVELS','#60a5fa',()=>{lp=unl/20|0;slT=1;state='levels'},17);btn(185,478,105,50,'SHOP','#f472b6',()=>state='shop',17);
- btn(70,544,220,42,'📱 DOWNLOAD APK','#a78bfa',()=>{const a=document.createElement('a');a.href='app-release.apk';a.download='FroggySummit.apk';document.body.appendChild(a);a.click();a.remove()},15)}
+ btn(70,544,220,42,'📱 DOWNLOAD APK','#a78bfa',()=>{reportInviteDownload();const a=document.createElement('a');a.href='app-release.apk';a.download='FroggySummit.apk';document.body.appendChild(a);a.click();a.remove();if(pendingRef)toast={s:'✅ Sent! Your friend earns 🪙500',t:3,c:'#ffe66d'}},15)}
  if(state==='levels'){txt('SELECT LEVEL',W/2,70,28,'#ffd23f');txt('Levels '+(lp*20+1)+'-'+(lp*20+20),W/2,88,13,'#d8d0ff');
   if(slT<1){const e=1-Math.pow(1-slT,3);nr=true;grid(lpPrev,-sd*e*W);grid(lp,sd*(1-e)*W);nr=false}else grid(lp,0);
   for(let k=0;k<5;k++){ctx.fillStyle=k===lp?'#ffd23f':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(W/2-24+k*12,522,k===lp?5:3.5,0,7);ctx.fill()}
@@ -409,5 +409,35 @@ const sty=document.createElement('style');sty.textContent=`
 .wing-left.show .wcard{animation:wInL .5s ease both}.wing-right.show .wcard{animation:wInR .5s ease both}
 .wing .wcard:nth-child(2){animation-delay:.12s}`;document.head.appendChild(sty);
 })();
+
+/* ===== Invite friends: 🪙 500 coins bonus per friend download (Supabase) ===== */
+const REF={url:'https://qobptakyzvqptweubrfi.supabase.co',key:'sb_publishable_6f_H0lPyDiVqJI-ZSYrZEQ_CAFWZwNk',reward:500,site:'https://froggy.somatium.cc.cd/',pat:/^[A-Z0-9]{6,12}$/};
+let pendingRef=null,inviteOpen=false,inviteMsg='',refFlushAt=0,refPollAt=0;
+function lsG(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function refDevice(){let id=lsG('froggyDeviceId','');if(!id){id=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));lsS('froggyDeviceId',id)}return id}
+function inviteCode(){let c=(lsG('froggyInviteCode','')+'').toUpperCase();if(!REF.pat.test(c)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);try{crypto.getRandomValues(b)}catch(e){for(let i=0;i<6;i++)b[i]=Math.random()*256}c='';for(const x of b)c+=A[x%A.length];lsS('froggyInviteCode',c)}return c}
+function refHdr(extra){const h={'apikey':REF.key,'Authorization':'Bearer '+REF.key,'Content-Type':'application/json'};if(extra)for(const k in extra)h[k]=extra[k];return h}
+function inviteLink(){return REF.site+'?ref='+inviteCode()}
+function refStats(){try{return JSON.parse(lsG('froggyInviteStats','{"n":0,"coins":0}'))}catch(e){return{n:0,coins:0}}}
+function refFlush(){const raw=lsG('froggyPendingReport','');if(!raw)return;const now=Date.now();if(now<refFlushAt)return;refFlushAt=now+30000;
+ fetch(REF.url+'/rest/v1/referrals',{method:'POST',headers:refHdr({'Prefer':'resolution=ignore-duplicates'}),body:raw,keepalive:true}).then(r=>{if(r.ok)lsS('froggyPendingReport','')}).catch(()=>{})}
+function reportInviteDownload(){if(!pendingRef)return;if(pendingRef===inviteCode())return;lsS('froggyPendingReport',JSON.stringify({ref_code:pendingRef,friend_key:refDevice(),reward:REF.reward}));refFlush()}
+function pollInviteRewards(force){const now=Date.now();if(!force&&now-refPollAt<30000)return;refPollAt=now;const code=inviteCode();if(!code)return;
+ fetch(REF.url+'/rest/v1/referrals?ref_code=eq.'+code+'&claimed_at=is.null&select=id,reward',{headers:refHdr()})
+ .then(r=>r.ok?r.json():null).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;
+   const ids=rows.map(x=>x.id).join(',');
+   return fetch(REF.url+'/rest/v1/referrals?claimed_at=is.null&id=in.('+ids+')',{method:'PATCH',headers:refHdr({'Prefer':'return=representation'}),body:JSON.stringify({claimed_at:new Date().toISOString()})})
+    .then(r=>r.ok?r.json():null).then(got=>{if(!Array.isArray(got)||!got.length)return;
+     const sum=got.reduce((s,x)=>s+(+x.reward||REF.reward),0);cw+=sum;save();
+     const st=refStats();st.n+=got.length;st.coins+=sum;lsS('froggyInviteStats',JSON.stringify(st));
+     toast={s:'🎉 +🪙 '+sum+' invite bonus'+(got.length>1?'es':'')+'!',t:3,c:'#ffe66d'};
+     if(inviteOpen)inviteMsg='🎉 Claimed +🪙 '+sum+' from '+got.length+' friend'+(got.length>1?'s':'')+'!';
+     try{snd(880,.18,'triangle');setTimeout(()=>snd(1174,.22,'triangle'),140)}catch(e){}})})
+  .catch(()=>{})}
+try{const p=new URLSearchParams(location.search).get('ref');if(p){const u=p.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(REF.pat.test(u))pendingRef=u}}catch(e){}
+setInterval(refFlush,60000);setInterval(pollInviteRewards,30000);
+setTimeout(()=>{refFlush();pollInviteRewards(true)},2500);
+if(pendingRef)toast={s:'🎁 Friend invite! +🪙500 for them',t:5,c:'#ffe66d'};
 
 </script></body></html>
